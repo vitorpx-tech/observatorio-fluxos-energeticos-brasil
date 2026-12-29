@@ -1,0 +1,192 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado do pesquisador autenticado via Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "SavedDataset": {
+      "title": "SavedDataset",
+      "description": "Conjunto normalizado de planilha pública (ANP Desembaraços, Comex Stat CSV, Processamento Refino ou ANTAQ) salvo pelo usuário.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["anp_desembaracos", "comex_csv", "anp_refino", "antaq"]
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "rowCount": {
+          "type": "integer"
+        },
+        "totalVolumeBbl": {
+          "type": "number"
+        },
+        "totalValueFobUsd": {
+          "type": "number"
+        },
+        "periodLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "previewRows": {
+          "type": "array",
+          "description": "Até 120 registros normalizados compactos para reidratação imediata no Observatório."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "sourceType",
+        "fileName",
+        "rowCount",
+        "totalVolumeBbl",
+        "totalValueFobUsd",
+        "periodLabel",
+        "previewRows",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InvestigativeDossier": {
+      "title": "InvestigativeDossier",
+      "description": "Dossiê investigativo cruzando origem, empresa importadora, URF, grau provável de petróleo e refinaria compatível.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "importerName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "urfName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "probableGrade": {
+          "type": "string",
+          "enum": ["KEBCO", "Urals", "CPC Blend", "Kirkuk Médio", "Azeri Light", "Outro / Em Investigação"]
+        },
+        "targetRefinery": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "volumeBbl": {
+          "type": "number"
+        },
+        "avgFobPerBbl": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "verified", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "country",
+        "importerName",
+        "urfName",
+        "probableGrade",
+        "targetRefinery",
+        "volumeBbl",
+        "avgFobPerBbl",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado do pesquisador autenticado (isolamento de PII por proprietário)."
+    },
+    "/users/{userId}/datasets/{datasetId}": {
+      "schema": { "$ref": "#/entities/SavedDataset" },
+      "description": "Bases públicas importadas e normalizadas pelo usuário (ANP Desembaraços, Comex Stat CSV, Processamento)."
+    },
+    "/users/{userId}/dossiers/{dossierId}": {
+      "schema": { "$ref": "#/entities/InvestigativeDossier" },
+      "description": "Dossiês investigativos de cruzamento Comercial × Logística × Industrial."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Observatório dos Fluxos Energéticos Brasil",
+  "description": "Plataforma independente de pesquisa sobre importação, exportação e corredores internacionais de petróleo bruto, gás natural e combustíveis do Brasil (Comex Stat, ANP, ANTAQ, EPE, UN Comtrade e EIA), incluindo o módulo de estudo Corredor Médio (TITR/KEBCO) e o Estudo 04 (Combustíveis 2026–2035).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
