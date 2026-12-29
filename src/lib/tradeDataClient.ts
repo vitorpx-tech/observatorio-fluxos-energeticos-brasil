@@ -3,6 +3,7 @@ import {
   NCM_CATALOG_METADATA,
   resolveQueryableProducts,
 } from '../data/ncmCatalog';
+import { EMBEDDED_SNAPSHOTS } from '../data/embeddedSnapshots';
 import type {
   ComexFlowDirection,
   ComexQueryMode,
@@ -183,20 +184,22 @@ export function loadExactValidatedSnapshot(params: ComexQueryParams): {
 }
 
 /**
- * Extração oficial incorporada à edição estática (recorte padrão do Observatório).
- * Arquivo público gerado a partir de uma consulta real ao Comex Stat/MDIC e
- * validado pela MESMA função de correspondência exata dos snapshots locais:
- * só é usado quando família, produtos/NCM, período, direção, granularidade e
- * versão do catálogo coincidem integralmente com os filtros ativos.
+ * Extrações oficiais incorporadas à edição estática (recorte padrão e
+ * perguntas rápidas do Observatório, período de referência 2025).
+ * Cada arquivo público foi gerado a partir de uma consulta real ao
+ * Comex Stat/MDIC e é validado pela MESMA função de correspondência exata
+ * dos snapshots locais: só é usado quando família, produtos/NCM, período,
+ * direção, granularidade e versão do catálogo coincidem integralmente
+ * com os filtros ativos.
  */
-const EMBEDDED_SNAPSHOT_URL = '/embedded/default-snapshot.json';
-let embeddedSnapshotPromise: Promise<StoredComexSnapshot | null> | null = null;
+const embeddedFilePromises = new Map<string, Promise<StoredComexSnapshot | null>>();
 
-function fetchEmbeddedSnapshot(): Promise<StoredComexSnapshot | null> {
-  if (!embeddedSnapshotPromise) {
-    embeddedSnapshotPromise = (async () => {
+function fetchEmbeddedSnapshotFile(file: string): Promise<StoredComexSnapshot | null> {
+  let pending = embeddedFilePromises.get(file);
+  if (!pending) {
+    pending = (async () => {
       try {
-        const res = await fetch(EMBEDDED_SNAPSHOT_URL, { cache: 'force-cache' });
+        const res = await fetch(`/embedded/${file}`, { cache: 'force-cache' });
         if (!res.ok) return null;
         const parsed = (await res.json()) as StoredComexSnapshot;
         if (!parsed || typeof parsed.key !== 'string' || !Array.isArray(parsed.response?.rows)) {
@@ -207,15 +210,19 @@ function fetchEmbeddedSnapshot(): Promise<StoredComexSnapshot | null> {
         return null;
       }
     })();
+    embeddedFilePromises.set(file, pending);
   }
-  return embeddedSnapshotPromise;
+  return pending;
 }
 
 export async function loadEmbeddedExactSnapshot(params: ComexQueryParams): Promise<{
   snapshot: StoredComexSnapshot;
   isStale: boolean;
 } | null> {
-  const embedded = await fetchEmbeddedSnapshot();
+  const key = buildComexSnapshotKey(params);
+  const entry = EMBEDDED_SNAPSHOTS.find((item) => item.key === key);
+  if (!entry) return null;
+  const embedded = await fetchEmbeddedSnapshotFile(entry.file);
   if (!embedded) return null;
   if (!doesSnapshotMatchParams(embedded, params)) return null;
   return { snapshot: embedded, isStale: isSnapshotStale(embedded.savedAt) };
