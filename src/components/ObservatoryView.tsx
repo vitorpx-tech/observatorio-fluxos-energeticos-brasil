@@ -92,6 +92,7 @@ interface ObservatoryViewProps {
     isStale: boolean;
     reason: string;
     snapshotHash?: string;
+    origin?: 'local' | 'embedded';
   } | null;
   urlWarnings: string[];
   onDismissUrlWarnings: () => void;
@@ -1179,15 +1180,30 @@ export const ObservatoryView: React.FC<ObservatoryViewProps> = ({
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
               <div className="space-y-0.5">
                 <div className="font-semibold">
-                  {comexFallbackNotice.isStale
-                    ? 'Dados recuperados de consulta anterior (desatualizados >24h)'
-                    : 'Dados recuperados de consulta anterior idêntica'}{' '}
+                  {comexFallbackNotice.origin === 'embedded'
+                    ? 'Edição estática — exibindo a extração oficial incorporada a esta edição'
+                    : comexFallbackNotice.isStale
+                      ? 'Dados recuperados de consulta anterior (desatualizados >24h)'
+                      : 'Dados recuperados de consulta anterior idêntica'}{' '}
                   — extração de {new Date(comexFallbackNotice.savedAt).toLocaleString('pt-BR')}
                 </div>
                 <p className="text-[11px] text-amber-900">
-                  A consulta direta ao Comex Stat/MDIC falhou ({comexFallbackNotice.reason}). Os
-                  registros preservados abaixo correspondem exatamente aos filtros ativos (família,
-                  produtos/NCM, período, direção e granularidade) — sem reextração histórica simulada.
+                  {comexFallbackNotice.origin === 'embedded' ? (
+                    <>
+                      A consulta direta ao Comex Stat/MDIC exige o componente de servidor, que não
+                      está ativo nesta hospedagem estática. Os registros abaixo são a extração real
+                      do Comex Stat/MDIC incorporada a esta edição, correspondente exatamente aos
+                      filtros ativos (família, produtos/NCM, período, direção e granularidade) —
+                      sem reextração histórica simulada.
+                    </>
+                  ) : (
+                    <>
+                      A consulta direta ao Comex Stat/MDIC falhou ({comexFallbackNotice.reason}).
+                      Os registros preservados abaixo correspondem exatamente aos filtros ativos
+                      (família, produtos/NCM, período, direção e granularidade) — sem reextração
+                      histórica simulada.
+                    </>
+                  )}
                   {comexFallbackNotice.snapshotHash && (
                     <span className="font-mono ml-1">
                       [Hash SHA-256: {comexFallbackNotice.snapshotHash.slice(0, 12)}]

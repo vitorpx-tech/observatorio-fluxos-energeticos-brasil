@@ -72,6 +72,7 @@ export interface ComexFallbackNotice {
   isStale: boolean;
   reason: string;
   snapshotHash?: string;
+  origin?: 'local' | 'embedded';
 }
 
 function cameraPresetForRegion(regionId: CorridorRegionId): CameraPresetId {
@@ -275,6 +276,7 @@ export default function App() {
             reason:
               result.fallbackReason || 'Indisponibilidade temporária da API Comex Stat/MDIC.',
             snapshotHash: result.fallbackSnapshotHash || result.data.snapshotHash,
+            origin: result.fallbackOrigin || 'local',
           });
         } else {
           setComexFallbackNotice(null);

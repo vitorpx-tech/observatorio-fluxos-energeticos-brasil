@@ -31,6 +31,7 @@ export interface ComexQueryWithFallbackResult {
   fallbackSavedAt?: string;
   fallbackSnapshotHash?: string;
   fallbackReason?: string;
+  fallbackOrigin?: 'local' | 'embedded';
 }
 
 export interface UploadMetadataOverrides {
@@ -181,6 +182,45 @@ export function loadExactValidatedSnapshot(params: ComexQueryParams): {
   };
 }
 
+/**
+ * Extração oficial incorporada à edição estática (recorte padrão do Observatório).
+ * Arquivo público gerado a partir de uma consulta real ao Comex Stat/MDIC e
+ * validado pela MESMA função de correspondência exata dos snapshots locais:
+ * só é usado quando família, produtos/NCM, período, direção, granularidade e
+ * versão do catálogo coincidem integralmente com os filtros ativos.
+ */
+const EMBEDDED_SNAPSHOT_URL = '/embedded/default-snapshot.json';
+let embeddedSnapshotPromise: Promise<StoredComexSnapshot | null> | null = null;
+
+function fetchEmbeddedSnapshot(): Promise<StoredComexSnapshot | null> {
+  if (!embeddedSnapshotPromise) {
+    embeddedSnapshotPromise = (async () => {
+      try {
+        const res = await fetch(EMBEDDED_SNAPSHOT_URL, { cache: 'force-cache' });
+        if (!res.ok) return null;
+        const parsed = (await res.json()) as StoredComexSnapshot;
+        if (!parsed || typeof parsed.key !== 'string' || !Array.isArray(parsed.response?.rows)) {
+          return null;
+        }
+        return parsed;
+      } catch {
+        return null;
+      }
+    })();
+  }
+  return embeddedSnapshotPromise;
+}
+
+export async function loadEmbeddedExactSnapshot(params: ComexQueryParams): Promise<{
+  snapshot: StoredComexSnapshot;
+  isStale: boolean;
+} | null> {
+  const embedded = await fetchEmbeddedSnapshot();
+  if (!embedded) return null;
+  if (!doesSnapshotMatchParams(embedded, params)) return null;
+  return { snapshot: embedded, isStale: isSnapshotStale(embedded.savedAt) };
+}
+
 export interface TradeDataAdapter {
   queryComexFlows(params: ComexQueryParams): Promise<ComexQueryResponse>;
   queryComexFlowsWithFallback(params: ComexQueryParams): Promise<ComexQueryWithFallbackResult>;
@@ -253,6 +293,20 @@ export const httpTradeDataClient: TradeDataAdapter = {
           fallbackSnapshotHash:
             exactMatch.snapshot.snapshotHash || exactMatch.snapshot.response.snapshotHash,
           fallbackReason: reason,
+          fallbackOrigin: 'local',
+        };
+      }
+      const embeddedMatch = await loadEmbeddedExactSnapshot(params);
+      if (embeddedMatch) {
+        return {
+          data: embeddedMatch.snapshot.response,
+          usedFallback: true,
+          isStale: embeddedMatch.isStale,
+          fallbackSavedAt: embeddedMatch.snapshot.savedAt,
+          fallbackSnapshotHash:
+            embeddedMatch.snapshot.snapshotHash || embeddedMatch.snapshot.response.snapshotHash,
+          fallbackReason: reason,
+          fallbackOrigin: 'embedded',
         };
       }
       throw err;
