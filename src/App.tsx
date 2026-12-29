@@ -720,6 +720,46 @@ export default function App() {
     [fetchComexFlows, periodFrom, periodTo],
   );
 
+  // Voltar à página principal: restaura integralmente o recorte padrão do
+  // Observatório (Comparativo · todas as famílias · jan–dez/2025), de qualquer
+  // aba ou de qualquer recorte de Importação/Exportação/filtro aplicado.
+  const handleReturnToMainView = useCallback(() => {
+    const d = DEFAULT_SHAREABLE_STATE;
+    setActiveTab('observatory');
+    setMode(d.mode);
+    setFamily(d.family);
+    setSelectedProducts(d.products);
+    setPeriodFrom(d.from);
+    setPeriodTo(d.to);
+    setMonthDetail(d.monthDetail);
+    setIncludePreviousPeriod(d.includePreviousPeriod);
+    setRegionFilter('all');
+    setModalFilter('all');
+    setSearchQuery('');
+    setCameraPreset('brazil_global');
+    setHighlightedCorridorId(null);
+    setHighlightedChokepointId(null);
+    void fetchComexFlows({
+      mode: d.mode,
+      family: d.family,
+      products: d.products,
+      from: d.from,
+      to: d.to,
+      monthDetail: d.monthDetail,
+      includePreviousPeriod: d.includePreviousPeriod,
+    });
+  }, [fetchComexFlows]);
+
+  const isMainView =
+    activeTab === 'observatory' &&
+    mode === DEFAULT_SHAREABLE_STATE.mode &&
+    family === DEFAULT_SHAREABLE_STATE.family &&
+    selectedProducts.length === 0 &&
+    periodFrom === DEFAULT_SHAREABLE_STATE.from &&
+    periodTo === DEFAULT_SHAREABLE_STATE.to &&
+    monthDetail === DEFAULT_SHAREABLE_STATE.monthDetail &&
+    includePreviousPeriod === DEFAULT_SHAREABLE_STATE.includePreviousPeriod;
+
   const handleSelectReferenceYear = useCallback(
     (year: number) => {
       const nextFrom = `${year}-01`;
@@ -748,7 +788,7 @@ export default function App() {
             {/* Zona 1: Wordmark em linha única */}
             <button
               type="button"
-              onClick={() => setActiveTab('observatory')}
+              onClick={handleReturnToMainView}
               className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
               style={{ fontFamily: 'var(--font-display)' }}
               title="Página principal do Observatório"
@@ -787,10 +827,10 @@ export default function App() {
 
             {/* Zona 3: voltar à página principal (fora da aba inicial) + 1 ação primária */}
             <div className="shrink-0 flex items-center gap-2">
-              {activeTab !== 'observatory' && (
+              {!isMainView && (
                 <button
                   type="button"
-                  onClick={() => setActiveTab('observatory')}
+                  onClick={handleReturnToMainView}
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-slate-300 text-slate-800 rounded-md hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
                   title="Voltar à página principal do Observatório"
                 >
