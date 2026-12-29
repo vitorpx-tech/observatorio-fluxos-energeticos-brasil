@@ -2,6 +2,7 @@ import React, { Suspense, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowLeft,
   ArrowUpRight,
   CalendarRange,
   Check,
@@ -131,6 +132,8 @@ interface ObservatoryViewProps {
   onMonthDetailChange: (val: boolean) => void;
   onIncludePreviousPeriodChange: (val: boolean) => void;
   onFetchComex: () => void;
+  onReturnToMainView: () => void;
+  isMainView: boolean;
   onGoToSources: () => void;
   onGoToCorridors: () => void;
   onCreateDossierFromRow: (row: TradeFlowRecord) => void;
@@ -207,6 +210,8 @@ export const ObservatoryView: React.FC<ObservatoryViewProps> = ({
   onMonthDetailChange,
   onIncludePreviousPeriodChange,
   onFetchComex,
+  onReturnToMainView,
+  isMainView,
   onGoToSources,
   onGoToCorridors,
   onCreateDossierFromRow,
@@ -725,14 +730,31 @@ export const ObservatoryView: React.FC<ObservatoryViewProps> = ({
                 </React.Fragment>
               ))}
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              {BRAND_IDENTITY.fullName}
-            </h1>
+            <button
+              type="button"
+              onClick={onReturnToMainView}
+              className="text-left group block"
+              title="Voltar à página principal do Observatório"
+            >
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 group-hover:text-sky-900 group-hover:underline underline-offset-4">
+                {BRAND_IDENTITY.fullName}
+              </h1>
+            </button>
             <p className="text-xs text-slate-500">
               <span className="font-medium text-slate-700">{BRAND_IDENTITY.subtitle}</span> ·{' '}
               <span className="italic">{BRAND_IDENTITY.englishName}</span> · Catálogo NCM{' '}
               <span className="font-mono">{NCM_CATALOG_METADATA.version}</span>
             </p>
+            {!isMainView && (
+              <button
+                type="button"
+                onClick={onReturnToMainView}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-800 hover:text-sky-950 hover:underline underline-offset-2 pt-0.5"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                Voltar à página principal
+              </button>
+            )}
           </div>
 
           {/* Controles de Direção / Período / Ações */}

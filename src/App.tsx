@@ -908,6 +908,8 @@ export default function App() {
               onMonthDetailChange={setMonthDetail}
               onIncludePreviousPeriodChange={setIncludePreviousPeriod}
               onFetchComex={() => void fetchComexFlows()}
+              onReturnToMainView={handleReturnToMainView}
+              isMainView={isMainView}
               onGoToSources={() => setActiveTab('sources')}
               onGoToCorridors={() => setActiveTab('corridors')}
               onCreateDossierFromRow={(row) => {
