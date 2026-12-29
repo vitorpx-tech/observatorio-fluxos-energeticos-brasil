@@ -1,6 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { ExternalLink, Presentation } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Presentation } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ObservatoryView } from './components/ObservatoryView';
 import { ECOSYSTEM_PILLARS } from './data/globalCorridors';
@@ -751,6 +751,7 @@ export default function App() {
               onClick={() => setActiveTab('observatory')}
               className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
               style={{ fontFamily: 'var(--font-display)' }}
+              title="Página principal do Observatório"
             >
               {BRAND_IDENTITY.shortNavName}
             </button>
@@ -784,8 +785,19 @@ export default function App() {
               ))}
             </nav>
 
-            {/* Zona 3: 1 ação primária */}
-            <div className="shrink-0">
+            {/* Zona 3: voltar à página principal (fora da aba inicial) + 1 ação primária */}
+            <div className="shrink-0 flex items-center gap-2">
+              {activeTab !== 'observatory' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('observatory')}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-slate-300 text-slate-800 rounded-md hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+                  title="Voltar à página principal do Observatório"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Voltar ao Observatório
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setPresentationOpen(true)}
